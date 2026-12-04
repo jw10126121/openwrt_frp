@@ -1,12 +1,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=frp
-PKG_VERSION:=0.69.1
+PKG_VERSION:=0.72.0
 PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/fatedier/frp/tar.gz/v$(PKG_VERSION)?
-PKG_HASH:=skip
+PKG_HASH:=20e2249c2b17cb7624317b0a9a0baed06c80c547d27568d18a32c78e46d79230
 
 PKG_MAINTAINER:=Richard Yu <yurichard3839@gmail.com>
 PKG_LICENSE:=Apache-2.0
@@ -26,12 +26,10 @@ include $(INCLUDE_DIR)/package.mk
 include ../../lang/golang/golang-package.mk
 
 define Build/Compile
-	( \
-		$(MAKE) -C $(PKG_BUILD_DIR)/web/frpc install ; \
-		$(MAKE) -C $(PKG_BUILD_DIR)/web/frps install ; \
-		$(MAKE) -C $(PKG_BUILD_DIR) web ; \
-		$(call GoPackage/Build/Compile) ; \
-	)
+	cd "$(PKG_BUILD_DIR)/web" && npm ci --include=dev --no-audit --no-fund
+	cd "$(PKG_BUILD_DIR)/web" && npm run build --workspace frpc
+	cd "$(PKG_BUILD_DIR)/web" && npm run build --workspace frps
+	$(call GoPackage/Build/Compile)
 endef
 
 define Package/frp/install
